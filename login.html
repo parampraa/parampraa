@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parampraa Authentication</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+    body {
+      background-color: #ffe4ec;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; padding: 20px;
+    }
+    .container {
+      background: white; max-width: 400px; width: 100%;
+      padding: 30px; border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; color: #ff1493; margin-bottom: 20px;}
+    input {
+      width: 100%; padding: 10px; margin: 10px 0;
+      border-radius: 8px; border: 1px solid #ccc;
+    }
+    button {
+      width: 100%; padding: 12px; background-color: #ff69b4;
+      color: white; border: none; border-radius: 8px;
+      font-weight: bold; cursor: pointer; margin-top: 10px;
+    }
+    button:hover { background-color: #ff85c1; }
+    .link { text-align: center; margin-top: 15px; }
+    .link a {
+      color: #ff1493; text-decoration: none; font-weight: bold; cursor: pointer;
+    }
+    .hidden { display: none; }
+    .google-btn { background-color: #de3285; margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<!-- Sign In -->
+<div class="container" id="signInSection">
+  <h2>Sign In</h2>
+  <form id="loginForm">
+    <input type="email" id="loginEmail" placeholder="Email" required />
+    <input type="password" id="loginPassword" placeholder="Password" required />
+    <button type="submit">Login</button>
+    <button type="button" id="googleSignInBtn" class="google-btn">Sign in with Google</button>
+  </form>
+  <div class="link"><a id="resendVerification">Resend Verification Email</a></div>
+  <div class="link"><a id="toForgotPassword">Forgot Password?</a></div>
+  <div class="link">New user? <a id="toSignUp">Sign Up here</a></div>
+</div>
+
+<!-- Sign Up -->
+<div class="container hidden" id="signUpSection">
+  <h2>Sign Up</h2>
+  <form id="signUpForm">
+    <input type="email" id="signUpEmail" placeholder="Email" required />
+    <input type="password" id="signUpPassword" placeholder="Password (min 6 chars)" required minlength="6" />
+    <button type="submit">Register</button>
+  </form>
+  <div class="link">Already have an account? <a id="toSignInFromSignUp">Sign In here</a></div>
+</div>
+
+<!-- Forgot Password -->
+<div class="container hidden" id="forgotPasswordSection">
+  <h2>Reset Password</h2>
+  <form id="resetForm">
+    <input type="email" id="resetEmail" placeholder="Enter your registered email" required />
+    <button type="submit">Send Reset Link</button>
+  </form>
+  <div class="link"><a id="toSignInFromForgot">Back to Login</a></div>
+</div>
+
+<!-- Profile -->
+<div class="container hidden" id="profileSection">
+  <h2>Welcome!</h2>
+  <p><strong>Email:</strong> <span id="profileEmail"></span></p>
+  <p><strong>User ID:</strong> <span id="profileUid"></span></p>
+  <p><strong>Email Verified:</strong> <span id="profileEmailVerified"></span></p>
+  <button id="logoutBtn">Logout</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    sendEmailVerification,
+    sendPasswordResetEmail,
+    signOut,
+    onAuthStateChanged,
+    GoogleAuthProvider,
+    signInWithPopup,
+    reload
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+  // Firebase config: VALUES FROM YOUR SCREENSHOT
+ const firebaseConfig = {
+  apiKey: "AIzaSyCRYwTPxccRe99MlsssexVPOE1Yn8Y7oco",
+  authDomain: "parampraa2025-71df4.firebaseapp.com",
+  projectId: "parampraa2025-71df4",
+  storageBucket: "parampraa2025-71df4.appspot.com",
+  messagingSenderId: "1042193405974",
+  appId: "1:1042193405974:web:c081be24b034578ed5fd37",
+  measurementId: "G-H1ZXPG0GLJ"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  // Section control
+  const signInSection = document.getElementById("signInSection");
+  const signUpSection = document.getElementById("signUpSection");
+  const forgotPasswordSection = document.getElementById("forgotPasswordSection");
+  const profileSection = document.getElementById("profileSection");
+
+  function showSection(section) {
+    [signInSection, signUpSection, forgotPasswordSection, profileSection].forEach(s => s.classList.add("hidden"));
+    section.classList.remove("hidden");
+  }
+
+  // Navigation
+  document.getElementById("toSignUp").addEventListener("click", () => showSection(signUpSection));
+  document.getElementById("toSignInFromSignUp").addEventListener("click", () => showSection(signInSection));
+  document.getElementById("toForgotPassword").addEventListener("click", () => showSection(forgotPasswordSection));
+  document.getElementById("toSignInFromForgot").addEventListener("click", () => showSection(signInSection));
+
+  // Auth state
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      await reload(user); // Always reload for up-to-date verification status
+      if (!user.emailVerified && user.providerData[0].providerId !== "google.com") {
+        alert("Please verify your email before accessing your profile.");
+        await signOut(auth);
+        showSection(signInSection);
+      } else {
+        document.getElementById("profileEmail").textContent = user.email;
+        document.getElementById("profileUid").textContent = user.uid;
+        document.getElementById("profileEmailVerified").textContent = user.emailVerified ? "Yes ✅" : "No ❌";
+        showSection(profileSection);
+      }
+    } else {
+      showSection(signInSection);
+    }
+  });
+
+  // Sign Up
+  document.getElementById("signUpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("signUpEmail").value;
+    const password = document.getElementById("signUpPassword").value;
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await sendEmailVerification(userCredential.user);
+      alert("Verification email sent! Check your inbox/spam.");
+      showSection(signInSection);
+    } catch (error) {
+      alert("Sign Up Error: " + error.message);
+    }
+  });
+
+  // Sign In
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await reload(userCredential.user);
+      if (!userCredential.user.emailVerified) {
+        alert("Email not verified! Check your inbox.");
+        await signOut(auth);
+        showSection(signInSection);
+      } else {
+        alert("Login successful!");
+      }
+    } catch (error) {
+      alert("Login failed: " + error.message);
+    }
+  });
+
+  // Resend Verification Email
+  document.getElementById("resendVerification").addEventListener("click", async () => {
+    const email = document.getElementById("loginEmail").value;
+    const password = document.getElementById("loginPassword").value;
+    if (!email || !password) {
+      alert("Please fill in your email and password above to resend verification.");
+      return;
+    }
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      await reload(userCredential.user);
+      if (userCredential.user.emailVerified) {
+        alert("Your email is already verified. Please login.");
+        await signOut(auth);
+        return;
+      }
+      await sendEmailVerification(userCredential.user);
+      alert("Verification email resent! Check your inbox/spam.");
+      await signOut(auth);
+    } catch (error) {
+      alert("Resend error: " + error.message);
+    }
+  });
+
+  // Password Reset
+  document.getElementById("resetForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("resetEmail").value;
+    try {
+      await sendPasswordResetEmail(auth, email);
+      alert("Password reset email sent!");
+      showSection(signInSection);
+    } catch (error) {
+      alert("Reset error: " + error.message);
+    }
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await signOut(auth);
+    alert("Logged out successfully.");
+    showSection(signInSection);
+  });
+
+  // Google Sign-In
+  document.getElementById("googleSignInBtn").addEventListener("click", async () => {
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      alert("Signed in with Google!");
+    } catch (error) {
+      alert("Google Sign-In Error: " + error.message);
+    }
+  });
+</script>
+</body>
+</html>

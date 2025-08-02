@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parampraa</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Font for styling -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!-- Advanced Header -->
+<header class="main-header">
+    <div class="container nav-flex">
+        <!-- <div class="logo">
+            <a href="#home">
+                <img src="https://i.pinimg.com/736x/8b/30/f5/8b30f59ca33eaed3db75185f5cd43ef7.jpg" alt="Cosmetology Salon Logo">
+            </a>
+        </div> -->
+        <nav class="navbar">
+            <ul class="nav-links">
+                <li><a href="#services">Home</a></li>
+                <li><a href="kurti.html">Kurti</a></li>
+                <li><a href="Scrunchie.html">Scrunchies</a></li>
+                <li><a href="jewellery.html">Jewellery</a></li>
+                <li><a href="login.html">Sign-In</a></li>
+                <li><a href="profile.html">Profile</a></li>
+                <!-- <li><a href="cart.html">My Bag</a></li>
+                <li><a href="#">Order History</a></li>
+                <li><a href="contact.html">Contact</a></li> -->
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Animated Hero Section -->
+<section id="home" class="hero">
+    <div class="hero-overlay">
+        <div class="hero-content">
+            <h1 class="animate-fade-in">Welcome to Parampraa</h1>
+            <p class="animate-slide-up">Where beauty meets elegance.</p>
+            <a href="#contact" class="btn animate-scale-in">Book your Items. </a>
+        </div>
+    </div>
+</section>
+
+
+<!-- Services Section -->
+<section id="services">
+    <div class="services-container">
+        
+        <!-- Kurti Section -->
+        <div id="Kurti" class="service-box">
+            <a href="kurti.html">
+            <img src="shortprabh.jpg" alt="Kurti" class="service-image">
+            <h2>Kurti</h2>
+            <p></p>
+            </a>
+        </div>
+
+        <!-- Scrunchies Section -->
+        <div id="Scrunchies" class="service-box">
+            <a href="Scrunchie.html">
+            <img src="scrunchies.jpg" alt="Scrunchies" class="service-image">
+            <h2>Scrunchies</h2>
+            <p></p>
+            </a>
+        </div>
+
+        <!-- Jewellery Section -->
+        <div id="jewellery" class="service-box">
+            <a href="jewellery.html">
+            <img src="jewellery.jpg" alt="Jewellery" class="service-image">
+            <h2>Jewellery</h2>
+            <p></p>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+    <!-- Footer Section -->
+    <footer>
+        <p>&copy; Parampraa 2025 | All Rights Reserved</p>
+        <div class="social-links">
+          <a href="@parampraa">Instagram: @parampraa</a>
+          <a href="mailto:parampraa2025@gmail.com">E-Mail: parampraa2025@gmail.com</a>
+          <a href="tel:708xx39xxx">Call: 708xx39xxx</a>
+        </div>
+    </footer>
+
+    <!-- JS File -->
+    <script src="scripts.js">
+
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const auth = getAuth();
+
+onAuthStateChanged(auth, (user) => {
+  if (user && user.emailVerified) {
+    // User is signed in and email verified, proceed to show page content
+    console.log("User logged in:", user.email);
+  } else {
+    // Not signed in, redirect to signup/login page
+    window.location.href = "signup.html";
+  }
+})
+
+    </script>
+</body>
+</html>
